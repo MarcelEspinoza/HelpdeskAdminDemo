@@ -1,0 +1,21 @@
+.role-field {
+  width: 130px;
+  margin: 6px 0;
+
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+}
+
+.you-badge {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+  font: var(--mat-sys-label-small);
+}
+
+.inactive-row .cell-primary {
+  color: var(--mat-sys-on-surface-variant);
+  text-decoration: line-through;
+}

@@ -1,0 +1,71 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="page-subtitle">Support activity over the last {{ data()?.periodDays ?? 30 }} days</p>
+    </div>
+    <button mat-stroked-button (click)="reload()" [disabled]="dashboard.isLoading()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </header>
+
+  @if (data(); as dashboardData) {
+    <section class="kpi-grid" aria-label="Key performance indicators">
+      @for (card of kpiCards(); track card.label) {
+        <article class="kpi-card surface-card" [class]="'tone-' + card.tone">
+          <div class="kpi-icon"><mat-icon aria-hidden="true">{{ card.icon }}</mat-icon></div>
+          <div class="kpi-body">
+            <p class="kpi-label">{{ card.label }}</p>
+            <p class="kpi-value">{{ card.value }}</p>
+            <p class="kpi-hint">{{ card.hint }}</p>
+            @if (card.link) {
+              <a class="kpi-link" [routerLink]="card.link" [queryParams]="card.queryParams">View tickets</a>
+            }
+          </div>
+        </article>
+      }
+    </section>
+
+    @if (hasTickets()) {
+      <section class="chart-grid">
+        <article class="chart-card surface-card wide">
+          <h2>Tickets created per day</h2>
+          <div class="chart-box">
+            <canvas baseChart [type]="'line'" [data]="createdPerDayChart().data" [options]="createdPerDayChart().options"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-card surface-card">
+          <h2>Tickets by priority</h2>
+          <div class="chart-box">
+            <canvas baseChart [type]="'doughnut'" [data]="byPriorityChart().data" [options]="byPriorityChart().options"></canvas>
+          </div>
+        </article>
+
+        <article class="chart-card surface-card">
+          <h2>Tickets by agent</h2>
+          <div class="chart-box">
+            <canvas baseChart [type]="'bar'" [data]="byAgentChart().data" [options]="byAgentChart().options"></canvas>
+          </div>
+        </article>
+      </section>
+    } @else {
+      <app-empty-state
+        icon="insights"
+        title="No tickets in this period"
+        message="Charts will appear once tickets are created."
+      />
+    }
+
+    <p class="generated-at muted">
+      Generated {{ dashboardData.generatedAt | date: 'medium' }} · {{ dashboardData.kpis.openTickets + dashboardData.kpis.inProgressTickets | number }} active tickets
+    </p>
+  } @else if (dashboard.error()) {
+    <app-error-state [message]="errorMessage()">
+      <button mat-flat-button (click)="reload()">Try again</button>
+    </app-error-state>
+  } @else {
+    <div class="centered-spinner"><mat-spinner diameter="48" aria-label="Loading dashboard" /></div>
+  }
+</div>

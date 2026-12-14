@@ -1,0 +1,85 @@
+<div class="login-layout">
+  <button
+    mat-icon-button
+    class="theme-toggle"
+    (click)="theme.toggle()"
+    [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+  >
+    <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
+
+  <section class="login-card surface-card">
+    @if (submitting()) {
+      <mat-progress-bar class="login-progress" mode="indeterminate" />
+    }
+
+    <header class="login-header">
+      <mat-icon class="login-logo" aria-hidden="true">support_agent</mat-icon>
+      <h1>Helpdesk Admin</h1>
+      <p class="muted">Sign in to the Acme Support back office</p>
+    </header>
+
+    @if (expired()) {
+      <p class="login-info" role="status">Your session expired. Please sign in again.</p>
+    }
+
+    @if (errorMessage(); as message) {
+      <p class="login-error" role="alert">{{ message }}</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field class="full-width">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" autocomplete="username" />
+        @if (form.controls.email.hasError('required')) {
+          <mat-error>Email is required.</mat-error>
+        } @else if (form.controls.email.hasError('email')) {
+          <mat-error>Enter a valid email address.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field class="full-width">
+        <mat-label>Password</mat-label>
+        <input
+          matInput
+          [type]="passwordVisible() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="passwordVisible.set(!passwordVisible())"
+          [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+        >
+          <mat-icon>{{ passwordVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>Password is required.</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button class="full-width submit-button" type="submit" [disabled]="submitting()">
+        Sign in
+      </button>
+    </form>
+
+    @if (demoAccounts.length > 0) {
+      <div class="demo-accounts">
+        <p class="muted">
+          Demo accounts (password <code>{{ demoPassword }}</code>):
+        </p>
+        <div class="demo-buttons">
+          @for (account of demoAccounts; track account.email) {
+            <button mat-stroked-button type="button" (click)="useDemoAccount(account)" [disabled]="submitting()">
+              Sign in as {{ account.label }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </section>
+
+  <p class="login-footer muted">Portfolio demo · all data is fictional</p>
+</div>

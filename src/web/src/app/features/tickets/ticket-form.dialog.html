@@ -1,0 +1,90 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit ticket' : 'New ticket' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content class="dialog-form">
+    @if (errorMessage(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <mat-form-field>
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title" [maxlength]="limits.titleMax" />
+      <mat-hint align="end">{{ form.controls.title.value.length }} / {{ limits.titleMax }}</mat-hint>
+      @let title = form.controls.title;
+      @if (title.hasError('required')) {
+        <mat-error>Title is required.</mat-error>
+      } @else if (title.hasError('minlength')) {
+        <mat-error>Title must be at least {{ limits.titleMin }} characters.</mat-error>
+      } @else if (title.hasError('server')) {
+        <mat-error>{{ title.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Customer</mat-label>
+      <input
+        matInput
+        formControlName="customer"
+        [matAutocomplete]="customerAutocomplete"
+        placeholder="Start typing a name or company"
+      />
+      <mat-autocomplete #customerAutocomplete="matAutocomplete" [displayWith]="displayCustomer" autoActiveFirstOption>
+        @for (customer of customerOptions(); track customer.id) {
+          <mat-option [value]="customer">
+            {{ customer.name }} <span class="muted">· {{ customer.company }}</span>
+          </mat-option>
+        } @empty {
+          <mat-option disabled>No customers match your search</mat-option>
+        }
+      </mat-autocomplete>
+      @if (form.controls.customer.hasError('customerRequired')) {
+        <mat-error>Select a customer from the list.</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="form-row">
+      <mat-form-field>
+        <mat-label>Priority</mat-label>
+        <mat-select formControlName="priority">
+          @for (priority of priorities; track priority) {
+            <mat-option [value]="priority">{{ priority }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Assignee</mat-label>
+        <mat-select formControlName="assigneeId">
+          <mat-option [value]="null">Unassigned</mat-option>
+          @for (agent of assigneeOptions(); track agent.id) {
+            <mat-option [value]="agent.id">{{ agent.fullName }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field>
+      <mat-label>Description</mat-label>
+      <textarea matInput formControlName="description" rows="6" [maxlength]="limits.descriptionMax"></textarea>
+      <mat-hint align="end">{{ form.controls.description.value.length }} / {{ limits.descriptionMax }}</mat-hint>
+      @let description = form.controls.description;
+      @if (description.hasError('required')) {
+        <mat-error>Description is required.</mat-error>
+      } @else if (description.hasError('minlength')) {
+        <mat-error>Description must be at least {{ limits.descriptionMin }} characters.</mat-error>
+      } @else if (description.hasError('server')) {
+        <mat-error>{{ description.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close [disabled]="saving()">Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      {{ isEdit ? 'Save changes' : 'Create ticket' }}
+    </button>
+  </mat-dialog-actions>
+  @if (saving()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</form>

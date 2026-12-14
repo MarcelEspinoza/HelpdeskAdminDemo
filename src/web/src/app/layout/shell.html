@@ -1,0 +1,73 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    #drawer
+    class="shell-sidenav"
+    [mode]="isHandset() ? 'over' : 'side'"
+    [opened]="!isHandset()"
+    [fixedInViewport]="isHandset()"
+  >
+    <div class="brand">
+      <mat-icon class="brand-icon" aria-hidden="true">support_agent</mat-icon>
+      <div>
+        <div class="brand-name">Helpdesk Admin</div>
+        <div class="brand-tagline">Acme Support</div>
+      </div>
+    </div>
+    <mat-nav-list>
+      @for (link of links(); track link.path) {
+        <a
+          mat-list-item
+          [routerLink]="link.path"
+          routerLinkActive
+          #active="routerLinkActive"
+          [activated]="active.isActive"
+          (click)="closeOnHandset(drawer)"
+        >
+          <mat-icon matListItemIcon>{{ link.icon }}</mat-icon>
+          <span matListItemTitle>{{ link.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+    <p class="demo-note">Demo with fictional data</p>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell-content">
+    <mat-toolbar class="shell-toolbar">
+      @if (isHandset()) {
+        <button mat-icon-button (click)="drawer.toggle()" aria-label="Toggle navigation">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <span class="toolbar-title">Helpdesk Admin</span>
+      }
+      <span class="spacer"></span>
+      <button
+        mat-icon-button
+        (click)="theme.toggle()"
+        [matTooltip]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+        [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+      >
+        <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+      @if (user(); as currentUser) {
+        <button mat-button class="user-button" [matMenuTriggerFor]="userMenu" aria-label="Account menu">
+          <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="user-name">{{ currentUser.fullName }}</span>
+        </button>
+        <mat-menu #userMenu="matMenu" xPosition="before">
+          <div class="menu-header">
+            <div class="menu-name">{{ currentUser.fullName }}</div>
+            <div class="menu-meta">{{ currentUser.email }} · {{ currentUser.role }}</div>
+          </div>
+          <mat-divider />
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Sign out</span>
+          </button>
+        </mat-menu>
+      }
+    </mat-toolbar>
+    <main class="page">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

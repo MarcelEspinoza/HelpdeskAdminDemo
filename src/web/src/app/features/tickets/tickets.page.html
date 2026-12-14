@@ -1,0 +1,180 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1>Tickets</h1>
+      <p class="page-subtitle">Search, filter and manage customer requests</p>
+    </div>
+    <button mat-flat-button (click)="createTicket()">
+      <mat-icon>add</mat-icon>
+      New ticket
+    </button>
+  </header>
+
+  <section class="toolbar-filters" aria-label="Ticket filters">
+    <mat-form-field class="search-field" subscriptSizing="dynamic">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [formControl]="searchControl" placeholder="Title, customer, company or #id" />
+    </mat-form-field>
+
+    <mat-form-field class="filter-field" subscriptSizing="dynamic">
+      <mat-label>Status</mat-label>
+      <mat-select [value]="statusFilter() ?? ''" (selectionChange)="filterBy('status', $event.value)">
+        <mat-option value="">All statuses</mat-option>
+        @for (status of statuses; track status) {
+          <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field class="filter-field" subscriptSizing="dynamic">
+      <mat-label>Priority</mat-label>
+      <mat-select [value]="priorityFilter() ?? ''" (selectionChange)="filterBy('priority', $event.value)">
+        <mat-option value="">All priorities</mat-option>
+        @for (priority of priorities; track priority) {
+          <mat-option [value]="priority">{{ priority }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field class="filter-field" subscriptSizing="dynamic">
+      <mat-label>Assignee</mat-label>
+      <mat-select [value]="assigneeFilter()" (selectionChange)="filterBy('assignee', $event.value)">
+        <mat-option value="">Anyone</mat-option>
+        <mat-option [value]="unassigned">Unassigned</mat-option>
+        @for (agent of agents(); track agent.id) {
+          <mat-option [value]="'' + agent.id">{{ agent.fullName }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (hasFilters()) {
+      <button mat-button class="clear-filters" (click)="clearFilters()">
+        <mat-icon>filter_alt_off</mat-icon>
+        Clear filters
+      </button>
+    }
+  </section>
+
+  <div class="table-container">
+    @if (tickets.isLoading()) {
+      <mat-progress-bar class="loading-bar" mode="indeterminate" aria-label="Loading tickets" />
+    }
+
+    @if (tickets.error()) {
+      <app-error-state [message]="errorMessage()">
+        <button mat-flat-button (click)="reload()">Try again</button>
+      </app-error-state>
+    } @else if (result(); as page) {
+      @if (page.items.length > 0) {
+        <table
+          mat-table
+          [dataSource]="page.items"
+          matSort
+          matSortDisableClear
+          [matSortActive]="activeSort()"
+          [matSortDirection]="activeDirection()"
+          (matSortChange)="changeSort($event)"
+        >
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>#</th>
+            <td mat-cell *matCellDef="let ticket" class="muted">{{ ticket.id }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Title</th>
+            <td mat-cell *matCellDef="let ticket">
+              <span class="cell-primary">{{ ticket.title }}</span>
+              @if (isCompact()) {
+                <span class="cell-secondary">#{{ ticket.id }} · {{ ticket.customerCompany }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="customer">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Customer</th>
+            <td mat-cell *matCellDef="let ticket">
+              {{ ticket.customerName }}
+              <span class="cell-secondary">{{ ticket.customerCompany }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let ticket">
+              <div class="chip-stack">
+                <app-status-chip [status]="ticket.status" />
+                @if (isCompact()) {
+                  <app-priority-chip [priority]="ticket.priority" />
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="priority">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Priority</th>
+            <td mat-cell *matCellDef="let ticket"><app-priority-chip [priority]="ticket.priority" /></td>
+          </ng-container>
+
+          <ng-container matColumnDef="assignee">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Assignee</th>
+            <td mat-cell *matCellDef="let ticket" class="nowrap">
+              @if (ticket.assigneeName) {
+                {{ ticket.assigneeName }}
+              } @else {
+                <span class="muted">Unassigned</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Created</th>
+            <td mat-cell *matCellDef="let ticket" class="nowrap">{{ ticket.createdAt | date: 'MMM d, y' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="dueAt">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>SLA due</th>
+            <td mat-cell *matCellDef="let ticket" class="nowrap" [class.sla-breached]="ticket.slaBreached">
+              {{ ticket.dueAt | date: 'MMM d, HH:mm' }}
+              @if (ticket.slaBreached) {
+                <mat-icon class="inline-icon" matTooltip="SLA breached" aria-label="SLA breached">warning</mat-icon>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+          <tr
+            mat-row
+            *matRowDef="let ticket; columns: displayedColumns()"
+            class="clickable-row"
+            tabindex="0"
+            [attr.aria-label]="'Open ticket ' + ticket.id"
+            (click)="openTicket(ticket)"
+            (keydown.enter)="openTicket(ticket)"
+          ></tr>
+        </table>
+      } @else {
+        <app-empty-state
+          icon="search_off"
+          title="No tickets found"
+          [message]="hasFilters() ? 'Try a different search or clear the filters.' : 'Create the first ticket to get started.'"
+        >
+          @if (hasFilters()) {
+            <button mat-stroked-button (click)="clearFilters()">Clear filters</button>
+          }
+        </app-empty-state>
+      }
+
+      <mat-paginator
+        [length]="page.totalCount"
+        [pageIndex]="page.page - 1"
+        [pageSize]="page.pageSize"
+        [pageSizeOptions]="pageSizeOptions"
+        (page)="changePage($event)"
+        aria-label="Select tickets page"
+      />
+    } @else {
+      <div class="centered-spinner"><mat-spinner diameter="40" aria-label="Loading tickets" /></div>
+    }
+  </div>
+</div>

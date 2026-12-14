@@ -1,0 +1,139 @@
+<div class="page">
+  <a mat-button routerLink="/tickets" class="back-link">
+    <mat-icon>arrow_back</mat-icon>
+    All tickets
+  </a>
+
+  @if (details(); as t) {
+    <header class="page-header ticket-header">
+      <div>
+        <p class="ticket-number muted">Ticket #{{ t.id }}</p>
+        <h1>{{ t.title }}</h1>
+        <div class="ticket-chips">
+          <app-status-chip [status]="t.status" />
+          <app-priority-chip [priority]="t.priority" />
+          @if (t.slaBreached) {
+            <span class="chip sla-chip"><mat-icon class="inline-icon">warning</mat-icon> SLA breached</span>
+          }
+        </div>
+      </div>
+      <button mat-stroked-button (click)="edit(t)">
+        <mat-icon>edit</mat-icon>
+        Edit
+      </button>
+    </header>
+
+    <div class="ticket-layout">
+      <section class="ticket-main">
+        <article class="surface-card">
+          <h2>Description</h2>
+          <p class="ticket-description">{{ t.description }}</p>
+        </article>
+
+        <article class="surface-card">
+          <h2>Activity</h2>
+          @if (t.comments.length === 0) {
+            <app-empty-state icon="forum" title="No activity yet" message="Comments and changes will appear here." />
+          } @else {
+            <ol class="timeline">
+              @for (comment of t.comments; track comment.id) {
+                <li class="timeline-item" [class]="'kind-' + comment.kind.toLowerCase()">
+                  <span class="timeline-icon"><mat-icon aria-hidden="true">{{ commentIcons[comment.kind] }}</mat-icon></span>
+                  <div class="timeline-content">
+                    <p class="timeline-meta">
+                      <strong>{{ comment.authorName }}</strong>
+                      <span class="muted">· {{ comment.createdAt | date: 'MMM d, y, HH:mm' }}</span>
+                    </p>
+                    <p class="timeline-body">{{ comment.body }}</p>
+                  </div>
+                </li>
+              }
+            </ol>
+          }
+
+          <mat-divider />
+
+          <form class="comment-form" (ngSubmit)="addComment(t)" novalidate>
+            <mat-form-field class="full-width">
+              <mat-label>Add a comment</mat-label>
+              <textarea matInput [formControl]="commentControl" rows="3" [maxlength]="commentMaxLength"></textarea>
+              @if (commentControl.hasError('required')) {
+                <mat-error>Write a comment before posting.</mat-error>
+              } @else if (commentControl.hasError('minlength')) {
+                <mat-error>The comment is too short.</mat-error>
+              }
+            </mat-form-field>
+            <button mat-flat-button type="submit" [disabled]="postingComment()">
+              <mat-icon>send</mat-icon>
+              Post comment
+            </button>
+          </form>
+        </article>
+      </section>
+
+      <aside class="ticket-side surface-card">
+        @if (updating()) {
+          <mat-progress-bar class="side-progress" mode="indeterminate" />
+        }
+        <h2>Details</h2>
+
+        <mat-form-field class="full-width" subscriptSizing="dynamic">
+          <mat-label>Status</mat-label>
+          <mat-select
+            #statusSelect
+            [value]="t.status"
+            [disabled]="updating()"
+            (selectionChange)="changeStatus(t, $event.value, statusSelect)"
+          >
+            @for (status of statuses; track status) {
+              <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field class="full-width" subscriptSizing="dynamic">
+          <mat-label>Assignee</mat-label>
+          <mat-select
+            #assigneeSelect
+            [value]="t.assignee?.id ?? null"
+            [disabled]="updating()"
+            (selectionChange)="changeAssignee(t, $event.value, assigneeSelect)"
+          >
+            <mat-option [value]="null">Unassigned</mat-option>
+            @for (agent of assigneeOptions(); track agent.id) {
+              <mat-option [value]="agent.id">{{ agent.fullName }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <dl class="facts">
+          <dt>Customer</dt>
+          <dd>
+            <a [routerLink]="['/customers', t.customer.id]">{{ t.customer.name }}</a>
+            <span class="cell-secondary">{{ t.customer.company }} · {{ t.customer.email }}</span>
+          </dd>
+
+          <dt>Created</dt>
+          <dd>{{ t.createdAt | date: 'MMM d, y, HH:mm' }}</dd>
+
+          <dt>Last update</dt>
+          <dd>{{ t.updatedAt | date: 'MMM d, y, HH:mm' }}</dd>
+
+          <dt>SLA due</dt>
+          <dd [class.sla-breached]="t.slaBreached">{{ t.dueAt | date: 'MMM d, y, HH:mm' }}</dd>
+
+          @if (t.resolvedAt) {
+            <dt>Resolved</dt>
+            <dd>{{ t.resolvedAt | date: 'MMM d, y, HH:mm' }}</dd>
+          }
+        </dl>
+      </aside>
+    </div>
+  } @else if (ticket.error()) {
+    <app-error-state [message]="errorMessage()">
+      <button mat-flat-button (click)="reload()">Try again</button>
+    </app-error-state>
+  } @else {
+    <div class="centered-spinner"><mat-spinner diameter="48" aria-label="Loading ticket" /></div>
+  }
+</div>

@@ -1,0 +1,125 @@
+<div class="page">
+  <a mat-button routerLink="/customers" class="back-link">
+    <mat-icon>arrow_back</mat-icon>
+    All customers
+  </a>
+
+  @if (details(); as c) {
+    <header class="page-header">
+      <div>
+        <h1>{{ c.name }}</h1>
+        <p class="page-subtitle">{{ c.company }}</p>
+      </div>
+      <button mat-flat-button (click)="createTicket(c)">
+        <mat-icon>add</mat-icon>
+        New ticket
+      </button>
+    </header>
+
+    <section class="customer-summary">
+      <article class="surface-card contact-card">
+        <h2>Contact</h2>
+        <dl>
+          <dt>Email</dt>
+          <dd><a [href]="'mailto:' + c.email">{{ c.email }}</a></dd>
+          <dt>Phone</dt>
+          <dd>{{ c.phone ?? '—' }}</dd>
+          <dt>Country</dt>
+          <dd>{{ c.country ?? '—' }}</dd>
+          <dt>Customer since</dt>
+          <dd>{{ c.createdAt | date: 'MMM d, y' }}</dd>
+        </dl>
+      </article>
+
+      <article class="surface-card stat-card">
+        <p class="stat-value">{{ c.openTickets }}</p>
+        <p class="stat-label">Open tickets</p>
+      </article>
+      <article class="surface-card stat-card">
+        <p class="stat-value">{{ c.resolvedTickets }}</p>
+        <p class="stat-label">Resolved or closed</p>
+      </article>
+      <article class="surface-card stat-card">
+        <p class="stat-value">{{ c.totalTickets }}</p>
+        <p class="stat-label">Total tickets</p>
+      </article>
+    </section>
+
+    <h2 class="section-title">Tickets</h2>
+    <div class="table-container">
+      @if (tickets.isLoading()) {
+        <mat-progress-bar class="loading-bar" mode="indeterminate" aria-label="Loading tickets" />
+      }
+
+      @if (tickets.error()) {
+        <app-error-state [message]="ticketsErrorMessage()">
+          <button mat-flat-button (click)="tickets.reload()">Try again</button>
+        </app-error-state>
+      } @else if (ticketsResult(); as page) {
+        @if (page.items.length > 0) {
+          <table mat-table [dataSource]="page.items">
+            <ng-container matColumnDef="id">
+              <th mat-header-cell *matHeaderCellDef>#</th>
+              <td mat-cell *matCellDef="let ticket" class="muted">{{ ticket.id }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="title">
+              <th mat-header-cell *matHeaderCellDef>Title</th>
+              <td mat-cell *matCellDef="let ticket" class="cell-primary">{{ ticket.title }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let ticket"><app-status-chip [status]="ticket.status" /></td>
+            </ng-container>
+
+            <ng-container matColumnDef="priority">
+              <th mat-header-cell *matHeaderCellDef>Priority</th>
+              <td mat-cell *matCellDef="let ticket"><app-priority-chip [priority]="ticket.priority" /></td>
+            </ng-container>
+
+            <ng-container matColumnDef="assignee">
+              <th mat-header-cell *matHeaderCellDef>Assignee</th>
+              <td mat-cell *matCellDef="let ticket">{{ ticket.assigneeName ?? 'Unassigned' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="createdAt">
+              <th mat-header-cell *matHeaderCellDef>Created</th>
+              <td mat-cell *matCellDef="let ticket">{{ ticket.createdAt | date: 'MMM d, y' }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+            <tr
+              mat-row
+              *matRowDef="let ticket; columns: displayedColumns()"
+              class="clickable-row"
+              tabindex="0"
+              [attr.aria-label]="'Open ticket ' + ticket.id"
+              (click)="openTicket(ticket)"
+              (keydown.enter)="openTicket(ticket)"
+            ></tr>
+          </table>
+
+          <mat-paginator
+            [length]="page.totalCount"
+            [pageIndex]="page.page - 1"
+            [pageSize]="ticketsPageSize"
+            [hidePageSize]="true"
+            (page)="changeTicketsPage($event)"
+            aria-label="Select customer tickets page"
+          />
+        } @else {
+          <app-empty-state icon="inbox" title="No tickets yet" message="This customer has not opened any tickets." />
+        }
+      } @else {
+        <div class="centered-spinner"><mat-spinner diameter="40" aria-label="Loading tickets" /></div>
+      }
+    </div>
+  } @else if (customer.error()) {
+    <app-error-state [message]="errorMessage()">
+      <button mat-flat-button (click)="reload()">Try again</button>
+    </app-error-state>
+  } @else {
+    <div class="centered-spinner"><mat-spinner diameter="48" aria-label="Loading customer" /></div>
+  }
+</div>

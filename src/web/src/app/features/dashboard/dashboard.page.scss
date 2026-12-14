@@ -1,0 +1,127 @@
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.kpi-card {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  align-content: start;
+  column-gap: 12px;
+  padding: 16px 18px;
+}
+
+.kpi-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--kpi-tone-bg);
+  color: var(--kpi-tone-fg);
+}
+
+.kpi-body {
+  display: contents;
+
+  p {
+    margin: 0;
+  }
+}
+
+.kpi-value,
+.kpi-hint,
+.kpi-link {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.kpi-label {
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.kpi-value {
+  font: var(--mat-sys-headline-medium);
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 12px 0 2px !important;
+}
+
+.kpi-hint {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.kpi-link {
+  display: inline-block;
+  margin-top: 6px;
+  font: var(--mat-sys-label-medium);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.tone-primary {
+  --kpi-tone-bg: var(--mat-sys-primary-container);
+  --kpi-tone-fg: var(--mat-sys-on-primary-container);
+}
+
+.tone-tertiary {
+  --kpi-tone-bg: var(--mat-sys-tertiary-container);
+  --kpi-tone-fg: var(--mat-sys-on-tertiary-container);
+}
+
+.tone-success {
+  --kpi-tone-bg: color-mix(in srgb, #16a34a 18%, transparent);
+  --kpi-tone-fg: light-dark(#166534, #86efac);
+}
+
+.tone-neutral {
+  --kpi-tone-bg: var(--mat-sys-secondary-container);
+  --kpi-tone-fg: var(--mat-sys-on-secondary-container);
+}
+
+.tone-danger {
+  --kpi-tone-bg: var(--mat-sys-error-container);
+  --kpi-tone-fg: var(--mat-sys-on-error-container);
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (max-width: 959.98px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.chart-card {
+  min-width: 0;
+
+  &.wide {
+    grid-column: 1 / -1;
+  }
+
+  h2 {
+    margin: 0 0 12px;
+    font: var(--mat-sys-title-medium);
+  }
+}
+
+.chart-box {
+  position: relative;
+  height: 280px;
+}
+
+.generated-at {
+  margin: 16px 0 0;
+  font: var(--mat-sys-body-small);
+  text-align: right;
+}
